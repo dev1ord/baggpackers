@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, FlatList } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Image, FlatList } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFonts, Inter_400Regular, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter';
-import { Plus, Filter, TrendingUp } from 'lucide-react-native';
+import { TrendingUp } from 'lucide-react-native';
 import SearchBar from '@/components/SearchBar';
 import CommunityTipCard from '@/components/CommunityTipCard';
-import { Colors, Spacing, BorderRadius } from '@/constants/Colors';
+import { Colors, Spacing } from '@/constants/Colors';
 import { communityTips } from '@/data/mockData';
 import { CommunityTip } from '@/types';
 
@@ -18,37 +18,18 @@ export default function CommunityScreen() {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [filteredTips, setFilteredTips] = useState(communityTips);
-  const [activeCategory, setActiveCategory] = useState('all');
 
   if (!fontsLoaded) {
     return null;
   }
 
-  const categories = [
-    { id: 'all', label: 'All' },
-    { id: 'budget', label: 'Budget' },
-    { id: 'safety', label: 'Safety' },
-    { id: 'transportation', label: 'Transport' },
-    { id: 'accommodation', label: 'Stay' },
-    { id: 'food', label: 'Food' },
-  ];
-
   const handleSearch = (query: string) => {
     setSearchQuery(query);
-    filterTips(query, activeCategory);
+    filterTips(query);
   };
 
-  const handleCategoryFilter = (category: string) => {
-    setActiveCategory(category);
-    filterTips(searchQuery, category);
-  };
-
-  const filterTips = (query: string, category: string) => {
+  const filterTips = (query: string) => {
     let filtered = communityTips;
-
-    if (category !== 'all') {
-      filtered = filtered.filter(tip => tip.category === category);
-    }
 
     if (query.trim() !== '') {
       filtered = filtered.filter(tip =>
@@ -70,40 +51,27 @@ export default function CommunityScreen() {
       <View style={styles.header}>
         <View style={styles.titleContainer}>
           <Text style={styles.title}>Community Tips</Text>
-          <TouchableOpacity style={styles.addButton}>
-            <Plus color={Colors.dark.background} size={20} />
-          </TouchableOpacity>
         </View>
         <Text style={styles.subtitle}>Travel hacks from fellow backpackers</Text>
       </View>
 
       <View style={styles.content}>
+        {/* Hero Image */}
+        <View style={styles.heroContainer}>
+          <Image
+            source={require('../../assets/images/hike.jpg')}
+            style={styles.heroImage}
+            resizeMode="cover"
+          />
+          <View style={styles.heroOverlay} />
+          <Text style={styles.heroText}>Baggpackers</Text>
+        </View>
+
         <SearchBar
           placeholder="Search tips, countries, or topics..."
           value={searchQuery}
           onChangeText={handleSearch}
         />
-
-        {/* Category Filters */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.categoryContainer}>
-          {categories.map((category) => (
-            <TouchableOpacity
-              key={category.id}
-              style={[
-                styles.categoryTab,
-                activeCategory === category.id && styles.activeCategoryTab,
-              ]}
-              onPress={() => handleCategoryFilter(category.id)}
-            >
-              <Text style={[
-                styles.categoryTabText,
-                activeCategory === category.id && styles.activeCategoryTabText,
-              ]}>
-                {category.label}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
 
         {/* Stats */}
         <View style={styles.statsRow}>
@@ -148,14 +116,6 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter-Bold',
     color: Colors.dark.text,
   },
-  addButton: {
-    backgroundColor: Colors.dark.primary,
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
   subtitle: {
     fontSize: 16,
     color: Colors.dark.textSecondary,
@@ -165,26 +125,32 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.md,
     paddingTop: Spacing.md,
   },
-  categoryContainer: {
+  heroContainer: {
+    height: 140,
     marginBottom: Spacing.md,
+    borderRadius: 12,
+    overflow: 'hidden',
+    position: 'relative',
   },
-  categoryTab: {
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.sm,
-    marginRight: Spacing.sm,
-    backgroundColor: Colors.dark.surface,
-    borderRadius: BorderRadius.md,
+  heroImage: {
+    width: '100%',
+    height: '100%',
   },
-  activeCategoryTab: {
-    backgroundColor: Colors.dark.primary,
+  heroOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0,0,0,0.25)',
   },
-  categoryTabText: {
-    fontSize: 14,
-    color: Colors.dark.textSecondary,
-    fontFamily: 'Inter-SemiBold',
-  },
-  activeCategoryTabText: {
+  heroText: {
+    position: 'absolute',
+    bottom: 10,
+    left: 12,
     color: Colors.dark.background,
+    fontFamily: 'Inter-Bold',
+    fontSize: 18,
   },
   statsRow: {
     flexDirection: 'row',

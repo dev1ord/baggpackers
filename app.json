@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "bolt-expo-nativewind",
+    "name": "baggpackers",
     "slug": "bolt-expo-nativewind",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -32,6 +32,7 @@
       "eas": {
         "projectId": "667a201a-f3be-44a7-a59c-6a71533a4d0d"
       }
-    }
+    },
+    "owner": "claude3c"
   }
 }
